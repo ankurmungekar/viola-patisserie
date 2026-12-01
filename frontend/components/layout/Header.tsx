@@ -8,7 +8,7 @@ import {
   ChevronDownIcon,
   CloseIcon,
   MenuIcon,
-  StoreIcon,
+  WhatsAppIcon,
 } from "@/components/icons";
 import { mainNavLinks } from "@/lib/config/site";
 import type { Category } from "@/types/category";
@@ -28,12 +28,8 @@ export function Header({ categories, site, cartCount = 0 }: HeaderProps) {
     <header className="fixed inset-x-0 top-0 z-50 bg-white">
       <div className="bg-viola-topbar">
         <div className="mx-auto flex h-10 max-w-[1440px] items-center justify-end gap-3 px-4 md:px-8 xl:px-[100px]">
-          <StoreIcon />
+          <WhatsAppIcon />
           <p className="text-sm tracking-viola-wide text-viola-text">
-            {site.topBarMessage}
-            <span className="mx-3 hidden sm:inline" aria-hidden="true">
-              |
-            </span>
             <span className="hidden sm:inline">{site.phoneDisplay}</span>
           </p>
         </div>

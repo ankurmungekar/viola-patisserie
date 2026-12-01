@@ -2,7 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CartFulfillmentMethod } from "@/components/cart/CartFulfillmentMethod";
 import { OrderSummary } from "@/components/checkout/OrderSummary";
+import { PickupCollectionNotice } from "@/components/fulfillment/PickupCollectionNotice";
+import { useFulfillmentMethod } from "@/lib/hooks/useFulfillmentMethod";
 import { placeOrder, quoteShipping, verifyRazorpayPayment } from "@/lib/woocommerce/cart";
 import { checkDeliveryMetaConflict } from "@/lib/utils/cart-delivery";
 import { siteConfig } from "@/lib/config/site";
@@ -97,6 +100,7 @@ export function CheckoutForm({ cart: initialCart }: CheckoutFormProps) {
   const [shippingPending, setShippingPending] = useState(false);
   const [error, setError] = useState("");
   const conflict = checkDeliveryMetaConflict(cart);
+  const { method, isDelivery, setFulfillmentMethod } = useFulfillmentMethod();
 
   function updateField<K extends keyof CheckoutFormData>(
     key: K,
@@ -106,6 +110,10 @@ export function CheckoutForm({ cart: initialCart }: CheckoutFormProps) {
   }
 
   useEffect(() => {
+    if (!isDelivery) {
+      return;
+    }
+
     const pincode = form.postcode.replace(/\D/g, "").slice(0, 6);
 
     if (pincode.length !== 6) {
@@ -139,18 +147,20 @@ export function CheckoutForm({ cart: initialCart }: CheckoutFormProps) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [form.postcode]);
+  }, [form.postcode, isDelivery]);
 
   const canSubmit =
     form.firstName.trim() &&
     form.lastName.trim() &&
-    form.address1.trim() &&
-    form.city.trim() &&
-    form.postcode.trim() &&
     form.email.trim() &&
     form.phone.trim() &&
     !submitting &&
-    !conflict.hasConflict;
+    (isDelivery
+      ? form.address1.trim() &&
+        form.city.trim() &&
+        form.postcode.trim() &&
+        !conflict.hasConflict
+      : true);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -270,55 +280,77 @@ export function CheckoutForm({ cart: initialCart }: CheckoutFormProps) {
             </div>
           </div>
 
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-viola-text">
-              Delivery Address
-            </h2>
-            <div className="mt-4 grid gap-4">
-              <input
-                type="text"
-                value={form.address1}
-                onChange={(event) => updateField("address1", event.target.value)}
-                placeholder="Address"
-                className={fieldClassName}
-                required
-              />
-              <div className="grid gap-4 sm:grid-cols-2">
+          {isDelivery ? (
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-viola-text">
+                Delivery Address
+              </h2>
+              <div className="mt-4 grid gap-4">
                 <input
                   type="text"
-                  value={form.city}
-                  onChange={(event) => updateField("city", event.target.value)}
-                  placeholder="City"
+                  value={form.address1}
+                  onChange={(event) =>
+                    updateField("address1", event.target.value)
+                  }
+                  placeholder="Address"
                   className={fieldClassName}
                   required
                 />
-                <input
-                  type="text"
-                  value={form.postcode}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    value={form.city}
+                    onChange={(event) => updateField("city", event.target.value)}
+                    placeholder="City"
+                    className={fieldClassName}
+                    required
+                  />
+                  <input
+                    type="text"
+                    value={form.postcode}
+                    onChange={(event) =>
+                      updateField(
+                        "postcode",
+                        event.target.value.replace(/\D/g, "").slice(0, 6),
+                      )
+                    }
+                    placeholder="Pincode"
+                    className={fieldClassName}
+                    required
+                  />
+                </div>
+                <textarea
+                  value={form.customerNote}
                   onChange={(event) =>
-                    updateField(
-                      "postcode",
-                      event.target.value.replace(/\D/g, "").slice(0, 6),
-                    )
+                    updateField("customerNote", event.target.value)
                   }
-                  placeholder="Pincode"
-                  className={fieldClassName}
-                  required
+                  placeholder="Order notes (optional)"
+                  rows={3}
+                  className="w-full border border-viola-border px-4 py-3 text-base tracking-viola-wide text-viola-text placeholder:text-viola-text/50 focus:border-viola-primary focus:outline-none"
                 />
               </div>
-              <textarea
-                value={form.customerNote}
-                onChange={(event) =>
-                  updateField("customerNote", event.target.value)
-                }
-                placeholder="Order notes (optional)"
-                rows={3}
-                className="w-full border border-viola-border px-4 py-3 text-base tracking-viola-wide text-viola-text placeholder:text-viola-text/50 focus:border-viola-primary focus:outline-none"
-              />
             </div>
-          </div>
+          ) : (
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-viola-text">
+                Store Pickup
+              </h2>
+              <div className="mt-4 space-y-4">
+                <PickupCollectionNotice />
+                <textarea
+                  value={form.customerNote}
+                  onChange={(event) =>
+                    updateField("customerNote", event.target.value)
+                  }
+                  placeholder="Order notes (optional)"
+                  rows={3}
+                  className="w-full border border-viola-border px-4 py-3 text-base tracking-viola-wide text-viola-text placeholder:text-viola-text/50 focus:border-viola-primary focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
 
-          {cart.items.length > 0 ? (
+          {isDelivery && cart.items.length > 0 ? (
             <div className="rounded border border-viola-border bg-viola-category-bg/40 p-4">
               <p className="text-sm uppercase tracking-viola text-viola-accent">
                 Scheduled Delivery
@@ -336,7 +368,7 @@ export function CheckoutForm({ cart: initialCart }: CheckoutFormProps) {
             </div>
           ) : null}
 
-          {conflict.hasConflict ? (
+          {conflict.hasConflict && isDelivery ? (
             <p className="text-sm tracking-viola-wide text-red-600">
               {conflict.message}
             </p>
@@ -358,11 +390,18 @@ export function CheckoutForm({ cart: initialCart }: CheckoutFormProps) {
           </p>
         </form>
 
-        <OrderSummary
-          totals={cart.totals}
-          itemsCount={cart.itemsCount}
-          shippingPending={shippingPending}
-        />
+        <div className="space-y-6">
+          <OrderSummary
+            totals={cart.totals}
+            itemsCount={cart.itemsCount}
+            shippingPending={shippingPending && isDelivery}
+          />
+          <CartFulfillmentMethod
+            value={method}
+            onChange={setFulfillmentMethod}
+          />
+          {!isDelivery ? <PickupCollectionNotice /> : null}
+        </div>
       </div>
     </>
   );

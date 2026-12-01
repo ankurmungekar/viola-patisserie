@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CartFulfillmentMethod } from "@/components/cart/CartFulfillmentMethod";
+import { PickupCollectionNotice } from "@/components/fulfillment/PickupCollectionNotice";
 import { CakeMessageInput } from "@/components/product/CakeMessageInput";
 import { DeliveryLocation } from "@/components/product/DeliveryLocation";
 import { DeliveryTimePicker } from "@/components/product/DeliveryTimePicker";
@@ -10,7 +12,14 @@ import { ProductDetailInfo } from "@/components/product/ProductDetailInfo";
 import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { WeightSelector } from "@/components/product/WeightSelector";
 import { cakeMessageCategorySlugs } from "@/lib/config/product-defaults";
+import { useFulfillmentMethod } from "@/lib/hooks/useFulfillmentMethod";
 import { addToCart } from "@/lib/woocommerce/cart";
+import {
+  getProductSizeAttribute,
+  getProductSizeOptions,
+  getProductSizePriceHint,
+  getProductSizeSelectorLabel,
+} from "@/lib/woocommerce/product-size-attribute";
 import {
   buildCartVariationPayload,
   findMatchingVariation,
@@ -24,24 +33,6 @@ import type { ProductDetail } from "@/types/product";
 interface ProductPurchaseFormProps {
   product: ProductDetail;
   className?: string;
-}
-
-function getWeightOptions(product: ProductDetail): string[] {
-  const weightAttribute = getVisibleVariationAttributes(product.attributes).find(
-    (attribute) => attribute.name.toLowerCase() === "weight",
-  );
-
-  if (weightAttribute?.options.length) {
-    return weightAttribute.options.map((option) => option.name);
-  }
-
-  if (product.variations.length > 0) {
-    return product.variations.map(
-      (variation) => variation.attributes[0]?.value ?? "",
-    );
-  }
-
-  return [];
 }
 
 function productSupportsCakeMessage(product: ProductDetail): boolean {
@@ -58,10 +49,13 @@ export function ProductPurchaseForm({
 }: ProductPurchaseFormProps) {
   const variationAttributes = getVariationAttributes(product.attributes);
   const visibleAttributes = getVisibleVariationAttributes(product.attributes);
-  const weightOptions = getWeightOptions(product);
+  const sizeAttribute = getProductSizeAttribute(product);
+  const sizeOptions = getProductSizeOptions(product);
+  const sizeSelectorLabel = getProductSizeSelectorLabel(product);
   const colorOptions = product.colorOptions;
   const flavorOptions = product.flavorOptions;
   const showCakeMessage = productSupportsCakeMessage(product);
+  const { method, isDelivery, setFulfillmentMethod } = useFulfillmentMethod();
   const [selectedAttributes, setSelectedAttributes] = useState(() =>
     getInitialAttributeSelections(visibleAttributes),
   );
@@ -85,12 +79,9 @@ export function ProductPurchaseForm({
     message: string;
   } | null>(null);
 
-  const weightAttribute = visibleAttributes.find(
-    (attribute) => attribute.name.toLowerCase() === "weight",
-  );
-  const selectedWeight = weightAttribute
-    ? (selectedAttributes[weightAttribute.name] ?? weightOptions[0] ?? "")
-    : (weightOptions[0] ?? "");
+  const selectedSize = sizeAttribute
+    ? (selectedAttributes[sizeAttribute.name] ?? sizeOptions[0] ?? "")
+    : (sizeOptions[0] ?? "");
 
   const selectedVariation = useMemo(() => {
     if (product.type === "variable") {
@@ -108,27 +99,25 @@ export function ProductPurchaseForm({
     selectedVariation?.priceHtml ||
     (selectedVariation?.price ? `₹ ${selectedVariation.price}` : "") ||
     product.priceHtml ||
-    (product.price > 0 ? `₹ ${product.price}` : "Select weight for price");
+    (product.price > 0
+      ? `₹ ${product.price}`
+      : getProductSizePriceHint(product));
   const canSubmit =
     Boolean(selectedVariation) &&
-    pincodeValidated &&
-    deliveryDate &&
-    deliverySlot &&
     quantity >= 1 &&
-    !submitting;
+    !submitting &&
+    (isDelivery
+      ? pincodeValidated && Boolean(deliveryDate) && Boolean(deliverySlot)
+      : true);
 
-  function updateWeightSelection(value: string) {
-    const weightAttribute = visibleAttributes.find(
-      (attribute) => attribute.name.toLowerCase() === "weight",
-    );
-
-    if (!weightAttribute) {
+  function updateSizeSelection(value: string) {
+    if (!sizeAttribute) {
       return;
     }
 
     setSelectedAttributes((current) => ({
       ...current,
-      [weightAttribute.name]: value,
+      [sizeAttribute.name]: value,
     }));
   }
 
@@ -157,10 +146,10 @@ export function ProductPurchaseForm({
         orderNote,
         color: colorOptions.length > 0 ? selectedColor : undefined,
         flavor: flavorOptions.length > 0 ? selectedFlavor : undefined,
-        deliveryPincode: pincode,
-        deliveryDate,
-        deliverySlot,
-        deliveryZone,
+        deliveryPincode: isDelivery ? pincode : undefined,
+        deliveryDate: isDelivery ? deliveryDate : undefined,
+        deliverySlot: isDelivery ? deliverySlot : undefined,
+        deliveryZone: isDelivery ? deliveryZone : undefined,
       });
 
       setFeedback({
@@ -209,11 +198,12 @@ export function ProductPurchaseForm({
       />
 
       <div className="mt-8 space-y-6">
-        {weightOptions.length > 0 ? (
+        {sizeOptions.length > 0 ? (
           <WeightSelector
-            options={weightOptions}
-            selected={selectedWeight}
-            onChange={updateWeightSelection}
+            label={sizeSelectorLabel}
+            options={sizeOptions}
+            selected={selectedSize}
+            onChange={updateSizeSelection}
           />
         ) : null}
 
@@ -242,32 +232,43 @@ export function ProductPurchaseForm({
           <CakeMessageInput value={cakeMessage} onChange={setCakeMessage} />
         ) : null}
 
-        <DeliveryLocation
-          pincode={pincode}
-          onPincodeChange={(value) => {
-            setPincode(value);
-            setPincodeValidated(false);
-            setDeliveryDate("");
-            setDeliverySlot("");
-          }}
-          onValidated={(serviceable, zone) => {
-            setPincodeValidated(serviceable);
-            setDeliveryZone(zone);
-            if (!serviceable) {
-              setDeliveryDate("");
-              setDeliverySlot("");
-            }
-          }}
+        <CartFulfillmentMethod
+          value={method}
+          onChange={setFulfillmentMethod}
         />
 
-        <DeliveryTimePicker
-          pincode={pincode}
-          pincodeValidated={pincodeValidated}
-          selectedDate={deliveryDate}
-          selectedSlot={deliverySlot}
-          onDateChange={setDeliveryDate}
-          onSlotChange={setDeliverySlot}
-        />
+        {isDelivery ? (
+          <>
+            <DeliveryLocation
+              pincode={pincode}
+              onPincodeChange={(value) => {
+                setPincode(value);
+                setPincodeValidated(false);
+                setDeliveryDate("");
+                setDeliverySlot("");
+              }}
+              onValidated={(serviceable, zone) => {
+                setPincodeValidated(serviceable);
+                setDeliveryZone(zone);
+                if (!serviceable) {
+                  setDeliveryDate("");
+                  setDeliverySlot("");
+                }
+              }}
+            />
+
+            <DeliveryTimePicker
+              pincode={pincode}
+              pincodeValidated={pincodeValidated}
+              selectedDate={deliveryDate}
+              selectedSlot={deliverySlot}
+              onDateChange={setDeliveryDate}
+              onSlotChange={setDeliverySlot}
+            />
+          </>
+        ) : (
+          <PickupCollectionNotice />
+        )}
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
           <QuantityStepper value={quantity} onChange={setQuantity} />

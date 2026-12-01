@@ -1,6 +1,5 @@
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/config/products";
-import { signatureCategorySlugs } from "@/lib/config/site";
-import { buildProductPermalink } from "@/lib/woocommerce/permalink";
+import { buildProductPermalink, resolvePrimaryCategory } from "@/lib/woocommerce/permalink";
 import { safeStoreFetch, storeFetch } from "@/lib/woocommerce/client";
 import {
   mockProductDetails,
@@ -262,11 +261,7 @@ function mapProductDetail(
     image: images[0],
     images,
     categories,
-    primaryCategory: categories.find((category) =>
-      signatureCategorySlugs.includes(
-        category.slug as (typeof signatureCategorySlugs)[number],
-      ),
-    ) ?? categories[0] ?? { slug: "cakes", name: "Cakes" },
+    primaryCategory: resolvePrimaryCategory(categories),
     permalink: buildProductPermalink(product.slug, categories),
     type: product.type === "variable" ? "variable" : "simple",
     variations,

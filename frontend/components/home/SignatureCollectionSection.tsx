@@ -12,7 +12,7 @@ export function SignatureCollectionSection({
 }: SignatureCollectionSectionProps) {
   return (
     <section
-      className="py-16 md:py-20"
+      className="pt-8 pb-16 md:pb-20"
       aria-labelledby="signature-collection-heading"
     >
       <Container>

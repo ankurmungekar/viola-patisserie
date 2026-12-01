@@ -1,3 +1,5 @@
+import { BakingLoader } from "@/components/ui/BakingLoader";
+
 interface ProductPageLoaderProps {
   variant?: "collection" | "product";
   compact?: boolean;
@@ -13,8 +15,10 @@ export function ProductPageLoader({
   variant = "collection",
   compact = false,
 }: ProductPageLoaderProps) {
-  const label =
-    variant === "product" ? "Loading product" : "Loading collection";
+  const ariaLabel =
+    variant === "product"
+      ? "Baking, loading product"
+      : "Baking, loading collection";
 
   return (
     <div
@@ -24,13 +28,11 @@ export function ProductPageLoader({
           : "mx-auto w-full max-w-[1440px] px-4 py-12 md:px-8 md:py-16 xl:px-[100px]"
       }
       aria-busy="true"
-      aria-live="polite"
-      aria-label={label}
     >
-      <div className={`flex flex-col items-center justify-center gap-3 ${compact ? "mb-8" : "mb-10"}`}>
-        <span className="product-loader-ring" aria-hidden="true" />
-        <p className="font-display text-lg text-viola-primary">{label}…</p>
-      </div>
+      <BakingLoader
+        className={compact ? "mb-8" : "mb-10"}
+        ariaLabel={ariaLabel}
+      />
 
       {variant === "product" ? (
         <div className="grid gap-10 lg:grid-cols-[540px_minmax(0,1fr)] lg:gap-x-[68px]">

@@ -1,4 +1,5 @@
 import { Container } from "@/components/layout/Container";
+import { BakingLoader } from "@/components/ui/BakingLoader";
 
 function SkeletonBlock({ className = "" }: { className?: string }) {
   return (
@@ -11,7 +12,10 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
 
 export default function Loading() {
   return (
-    <div aria-busy="true" aria-label="Loading homepage">
+    <div aria-busy="true">
+      <div className="flex justify-center bg-viola-topbar/60 py-10 md:py-12">
+        <BakingLoader ariaLabel="Baking, loading homepage" />
+      </div>
       <SkeletonBlock className="h-[420px] w-full md:h-[560px]" />
       <Container className="py-16">
         <SkeletonBlock className="mx-auto h-6 w-48" />

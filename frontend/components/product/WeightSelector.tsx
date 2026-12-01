@@ -1,12 +1,14 @@
 "use client";
 
 interface WeightSelectorProps {
+  label?: string;
   options: string[];
   selected: string;
   onChange: (value: string) => void;
 }
 
 export function WeightSelector({
+  label = "Weight",
   options,
   selected,
   onChange,
@@ -14,7 +16,7 @@ export function WeightSelector({
   return (
     <div>
       <p className="text-sm uppercase tracking-viola text-viola-accent">
-        Weight
+        {label}
       </p>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {options.map((option) => {

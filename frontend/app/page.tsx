@@ -36,6 +36,9 @@ export default async function HomePage() {
     <>
       <HeroBanner content={homepage.hero} />
       <Reveal>
+        <ValuePropsSection valueProps={homepage.valueProps} />
+      </Reveal>
+      <Reveal>
         <SignatureCollectionSection categories={categories} />
       </Reveal>
       <Reveal>
@@ -43,9 +46,6 @@ export default async function HomePage() {
       </Reveal>
       <Reveal>
         <OurStorySection content={homepage.ourStory} />
-      </Reveal>
-      <Reveal>
-        <ValuePropsSection valueProps={homepage.valueProps} />
       </Reveal>
       <Reveal>
         <CustomCakesSection content={homepage.customCakes} />

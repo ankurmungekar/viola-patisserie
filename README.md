@@ -31,7 +31,7 @@ WordPress will be available at [http://localhost:8080](http://localhost:8080).
 
 Complete the WordPress setup wizard, install **WooCommerce**, and activate the **Viola Commerce** plugin.
 
-Seed categories (slugs): `cakes`, `brownies`, `macarons`, `tea-cakes`, `cupcakes`, `bento-cakes`.
+Create product categories in WooCommerce — the storefront lists every category returned by the Store API (parent and child), sorted by Woo `menu_order` when present. Only `Uncategorized` is hidden from the UI.
 
 Mark 3+ products as **Featured** for the homepage bestsellers section.
 

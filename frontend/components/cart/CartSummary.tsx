@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { CartDeliverySchedule } from "@/components/cart/CartDeliverySchedule";
 import { CartFulfillmentMethod } from "@/components/cart/CartFulfillmentMethod";
+import { PickupCollectionNotice } from "@/components/fulfillment/PickupCollectionNotice";
+import { useFulfillmentMethod } from "@/lib/hooks/useFulfillmentMethod";
 import type { Cart } from "@/types/cart";
 
 interface CartSummaryProps {
@@ -35,6 +39,7 @@ export function CartSummary({
 }: CartSummaryProps) {
   const { totals, items, itemsCount } = cart;
   const itemLabel = itemsCount === 1 ? "Item" : "Items";
+  const { method, isDelivery, setFulfillmentMethod } = useFulfillmentMethod();
 
   return (
     <aside className="w-full max-w-[475px] lg:sticky lg:top-[156px]">
@@ -43,7 +48,11 @@ export function CartSummary({
       </h2>
 
       <div className="mt-6 space-y-6 lg:mt-0">
-        <CartDeliverySchedule items={items} onUpdated={onUpdated} />
+        {isDelivery ? (
+          <CartDeliverySchedule items={items} onUpdated={onUpdated} />
+        ) : (
+          <PickupCollectionNotice />
+        )}
 
         <dl className="space-y-4">
           <SummaryRow
@@ -75,15 +84,18 @@ export function CartSummary({
           </div>
         </div>
 
-        <CartFulfillmentMethod />
+        <CartFulfillmentMethod
+          value={method}
+          onChange={setFulfillmentMethod}
+        />
 
-        {deliveryConflictMessage ? (
+        {deliveryConflictMessage && isDelivery ? (
           <p className="text-sm tracking-viola-wide text-red-600">
             {deliveryConflictMessage}
           </p>
         ) : null}
 
-        {deliveryConflictMessage ? (
+        {deliveryConflictMessage && isDelivery ? (
           <span className="inline-flex h-12 w-full cursor-not-allowed items-center justify-center bg-viola-primary/50 px-4 text-xl tracking-viola-wide text-white">
             Proceed to checkout
           </span>
@@ -96,9 +108,11 @@ export function CartSummary({
           </Link>
         )}
 
-        <p className="text-lg leading-5 tracking-viola-wide text-viola-text">
-          Delivery is calculated from your pincode.
-        </p>
+        {isDelivery ? (
+          <p className="text-lg leading-5 tracking-viola-wide text-viola-text">
+            Delivery is calculated from your pincode.
+          </p>
+        ) : null}
       </div>
     </aside>
   );

@@ -1,15 +1,15 @@
-import { signatureCategorySlugs } from "@/lib/config/site";
+import { isExcludedCatalogCategory } from "@/lib/config/catalog-categories";
 import type { ProductCategoryRef } from "@/types/product";
 
 export function resolvePrimaryCategory(
   categories: ProductCategoryRef[],
 ): ProductCategoryRef {
-  const match = signatureCategorySlugs
-    .map((slug) => categories.find((category) => category.slug === slug))
-    .find(Boolean);
+  const visible = categories.filter(
+    (category) => !isExcludedCatalogCategory(category.slug),
+  );
 
   return (
-    match ??
+    visible[0] ??
     categories[0] ?? {
       slug: "cakes",
       name: "Cakes",

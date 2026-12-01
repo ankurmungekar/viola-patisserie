@@ -149,6 +149,89 @@ input[type="date"] {
   overflow: hidden;
 }
 
+.viola-category-carousel__fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: min(7.5rem, 22vw);
+  pointer-events: none;
+}
+
+.viola-category-carousel__fade--left {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    var(--background) 0%,
+    color-mix(in srgb, var(--background) 70%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+.viola-category-carousel__fade--right {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    var(--background) 0%,
+    color-mix(in srgb, var(--background) 70%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+.viola-category-carousel__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: inline-flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--viola-primary);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  color: var(--viola-primary);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.viola-category-carousel__nav:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--viola-primary) 8%, var(--background));
+}
+
+.viola-category-carousel__nav:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.viola-category-carousel__nav--prev {
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+}
+
+.viola-category-carousel__nav--next {
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 768px) {
+  .viola-category-carousel__nav {
+    height: 3rem;
+    width: 3rem;
+  }
+
+  .viola-category-carousel__nav--prev {
+    left: max(1.5rem, env(safe-area-inset-left, 0px));
+  }
+
+  .viola-category-carousel__nav--next {
+    right: max(1.5rem, env(safe-area-inset-right, 0px));
+  }
+}
+
 .product-gallery-thumbs .swiper-slide {
   width: auto;
   height: auto;
@@ -240,14 +323,104 @@ input[type="date"] {
   animation: viola-hero-settle 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.product-loader-ring {
+.baking-loader-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.baking-loader-steam {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 2px;
+  height: 14px;
+  align-items: flex-end;
+}
+
+.baking-loader-steam span {
   display: block;
-  width: 36px;
-  height: 36px;
-  border: 2px solid var(--viola-border);
-  border-top-color: var(--viola-primary);
+  width: 5px;
+  height: 5px;
   border-radius: 999px;
-  animation: viola-spin 0.8s linear infinite;
+  background: var(--viola-primary);
+  opacity: 0.35;
+  animation: viola-steam-rise 1.4s ease-in-out infinite;
+}
+
+.baking-loader-steam span:nth-child(2) {
+  animation-delay: 0.25s;
+  width: 4px;
+  height: 4px;
+}
+
+.baking-loader-steam span:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+.baking-loader-cake {
+  animation: viola-cake-rise 1.6s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.baking-loader-sparkle {
+  animation: viola-sparkle 1.2s ease-in-out infinite;
+}
+
+.baking-loader-sparkle--delay {
+  animation-delay: 0.6s;
+}
+
+.baking-loader-text {
+  animation: viola-baking-pulse 2s ease-in-out infinite;
+}
+
+@keyframes viola-steam-rise {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(6px) scale(0.85);
+  }
+
+  50% {
+    opacity: 0.55;
+    transform: translateY(-4px) scale(1);
+  }
+}
+
+@keyframes viola-cake-rise {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+@keyframes viola-sparkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes viola-baking-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes viola-fade-up {
@@ -289,8 +462,14 @@ input[type="date"] {
     transition: none;
   }
 
-  .product-loader-ring {
+  .baking-loader-cake,
+  .baking-loader-steam span,
+  .baking-loader-sparkle,
+  .baking-loader-text {
     animation: none;
-    border-top-color: var(--viola-primary);
+  }
+
+  .baking-loader-text {
+    opacity: 1;
   }
 }

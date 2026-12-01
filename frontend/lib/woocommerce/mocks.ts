@@ -120,12 +120,29 @@ export const mockProductDetails: Record<string, ProductDetail> = {
     permalink: "/collections/cupcakes/cereal-milk-cupcake-box-of-4",
     primaryCategory: { slug: "cupcakes", name: "Cupcakes" },
     categories: [{ slug: "cupcakes", name: "Cupcakes" }],
+    attributes: [
+      {
+        name: "Box size",
+        taxonomy: "pa_box-size",
+        options: [
+          { name: "Box of 4", slug: "box-of-4" },
+          { name: "Box of 6", slug: "box-of-6" },
+        ],
+      },
+    ],
     variations: [
       {
         id: 1031,
-        attributes: [{ name: "Weight", value: "Box of 4" }],
+        attributes: [{ name: "Box size", value: "Box of 4" }],
         price: 500,
         priceHtml: "₹ 500",
+        inStock: true,
+      },
+      {
+        id: 1032,
+        attributes: [{ name: "Box size", value: "Box of 6" }],
+        price: 720,
+        priceHtml: "₹ 720",
         inStock: true,
       },
     ],

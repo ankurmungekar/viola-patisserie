@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { CategoryCard } from "@/components/home/CategoryCard";
 import {
   CATEGORY_CARD_GAP,
   CATEGORY_CARD_WIDTH,
   CATEGORY_CAROUSEL_VISIBLE,
-  getCategoryCarouselOffset,
 } from "@/lib/config/category-carousel";
 import { A11y } from "swiper/modules";
 import type { Swiper as SwiperInstance } from "swiper";
@@ -20,92 +19,95 @@ interface CategoryCarouselProps {
   categories: Category[];
 }
 
-interface CarouselSlide {
-  category: Category;
-  key: string;
+function syncCarouselNavState(
+  swiper: SwiperInstance,
+  setCanGoPrev: (value: boolean) => void,
+  setCanGoNext: (value: boolean) => void,
+) {
+  setCanGoPrev(!swiper.isBeginning);
+  setCanGoNext(!swiper.isEnd);
 }
 
-function buildCarouselSlides(categories: Category[]): {
-  slides: CarouselSlide[];
-  initialSlide: number;
-} {
-  if (categories.length > CATEGORY_CAROUSEL_VISIBLE) {
-    const lastCategory = categories[categories.length - 1];
-
-    return {
-      slides: [
-        { category: lastCategory, key: `peek-${lastCategory.id}` },
-        ...categories.map((category) => ({
-          category,
-          key: String(category.id),
-        })),
-      ],
-      initialSlide: 1,
-    };
-  }
-
-  return {
-    slides: categories.map((category) => ({
-      category,
-      key: String(category.id),
-    })),
-    initialSlide: 0,
-  };
+function CarouselChevron({ direction }: { direction: "prev" | "next" }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d={
+          direction === "prev"
+            ? "M12.5 4.5 7 10l5.5 5.5"
+            : "M7.5 4.5 13 10l-5.5 5.5"
+        }
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 export function CategoryCarousel({ categories }: CategoryCarouselProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const swiperRef = useRef<SwiperInstance | null>(null);
-  const [sideOffset, setSideOffset] = useState(() =>
-    typeof window !== "undefined"
-      ? getCategoryCarouselOffset(window.innerWidth)
-      : 16,
-  );
-
-  const { slides, initialSlide } = useMemo(
-    () => buildCarouselSlides(categories),
-    [categories],
-  );
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) {
-      return;
-    }
-
-    const updateOffset = () => {
-      setSideOffset(getCategoryCarouselOffset(container.clientWidth));
-    };
-
-    updateOffset();
-
-    const resizeObserver = new ResizeObserver(updateOffset);
-    resizeObserver.observe(container);
-
-    return () => resizeObserver.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const swiper = swiperRef.current;
-    if (swiper && !swiper.destroyed) {
-      swiper.params.slidesOffsetBefore = sideOffset;
-      swiper.update();
-    }
-  }, [sideOffset]);
+  const [canGoPrev, setCanGoPrev] = useState(false);
+  const [canGoNext, setCanGoNext] = useState(false);
+  const showCarouselNav = categories.length > CATEGORY_CAROUSEL_VISIBLE;
 
   return (
-    <div
-      ref={containerRef}
-      className="viola-category-carousel relative left-1/2 w-screen -translate-x-1/2"
-    >
+    <div className="viola-category-carousel relative left-1/2 w-screen -translate-x-1/2">
+      {showCarouselNav ? (
+        <>
+          <div
+            className="viola-category-carousel__fade viola-category-carousel__fade--left"
+            aria-hidden="true"
+          />
+          <div
+            className="viola-category-carousel__fade viola-category-carousel__fade--right"
+            aria-hidden="true"
+          />
+          <button
+            type="button"
+            className="viola-category-carousel__nav viola-category-carousel__nav--prev"
+            aria-label="Previous category"
+            disabled={!canGoPrev}
+            onClick={() => swiperRef.current?.slidePrev()}
+          >
+            <CarouselChevron direction="prev" />
+          </button>
+          <button
+            type="button"
+            className="viola-category-carousel__nav viola-category-carousel__nav--next"
+            aria-label="Next category"
+            disabled={!canGoNext}
+            onClick={() => swiperRef.current?.slideNext()}
+          >
+            <CarouselChevron direction="next" />
+          </button>
+        </>
+      ) : null}
+
       <Swiper
         modules={[A11y]}
-        initialSlide={initialSlide}
-        slidesOffsetBefore={sideOffset}
+        loop={false}
+        rewind={false}
+        slidesOffsetBefore={0}
         onSwiper={(swiper) => {
           swiperRef.current = swiper;
+          syncCarouselNavState(swiper, setCanGoPrev, setCanGoNext);
+        }}
+        onSlideChange={(swiper) => {
+          syncCarouselNavState(swiper, setCanGoPrev, setCanGoNext);
+        }}
+        onResize={(swiper) => {
+          syncCarouselNavState(swiper, setCanGoPrev, setCanGoNext);
         }}
         slidesPerView="auto"
+        slidesPerGroup={1}
         spaceBetween={CATEGORY_CARD_GAP}
         grabCursor
         resistance
@@ -116,9 +118,9 @@ export function CategoryCarousel({ categories }: CategoryCarouselProps) {
         }}
         aria-label="Signature collection categories"
       >
-        {slides.map(({ category, key }) => (
+        {categories.map((category) => (
           <SwiperSlide
-            key={key}
+            key={category.id}
             style={{ width: CATEGORY_CARD_WIDTH }}
             className="!h-auto"
           >

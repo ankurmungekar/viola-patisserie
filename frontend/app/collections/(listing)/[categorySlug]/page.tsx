@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CollectionPage } from "@/components/collection/CollectionPage";
-import { signatureCategorySlugs, siteConfig } from "@/lib/config/site";
+import { siteConfig } from "@/lib/config/site";
 import { getCategoryBySlug } from "@/lib/woocommerce/categories";
 
 interface CategoryCollectionPageProps {
@@ -13,16 +13,11 @@ export async function generateMetadata({
   params,
 }: CategoryCollectionPageProps): Promise<Metadata> {
   const { categorySlug } = await params;
+  const category = await getCategoryBySlug(categorySlug);
 
-  if (
-    !signatureCategorySlugs.includes(
-      categorySlug as (typeof signatureCategorySlugs)[number],
-    )
-  ) {
+  if (!category) {
     return { title: "Collection not found" };
   }
-
-  const category = await getCategoryBySlug(categorySlug);
 
   return {
     title: `${category?.name ?? categorySlug} Signature Collection`,
@@ -36,15 +31,6 @@ export default async function CategoryCollectionPage({
 }: CategoryCollectionPageProps) {
   const { categorySlug } = await params;
   const resolvedSearchParams = await searchParams;
-
-  if (
-    !signatureCategorySlugs.includes(
-      categorySlug as (typeof signatureCategorySlugs)[number],
-    )
-  ) {
-    notFound();
-  }
-
   const category = await getCategoryBySlug(categorySlug);
 
   if (!category) {

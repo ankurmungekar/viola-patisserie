@@ -1,19 +1,18 @@
 import type { MetadataRoute } from "next";
-import { signatureCategorySlugs } from "@/lib/config/site";
+import { getCatalogCategories } from "@/lib/woocommerce/categories";
 import { getProductSitemapPaths } from "@/lib/woocommerce/products";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001";
   const now = new Date();
 
-  const categoryEntries: MetadataRoute.Sitemap = signatureCategorySlugs.map(
-    (slug) => ({
-      url: `${siteUrl}/collections/${slug}`,
+  const categories = await getCatalogCategories();
+  const categoryEntries: MetadataRoute.Sitemap = categories.map((category) => ({
+      url: `${siteUrl}/collections/${category.slug}`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.7,
-    }),
-  );
+    }));
 
   const productPaths = await getProductSitemapPaths();
   const productEntries: MetadataRoute.Sitemap = productPaths.map((path) => ({

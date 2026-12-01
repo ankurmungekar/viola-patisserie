@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "Viola Patisserie",
   phone: "+91 70198 42601",
-  phoneDisplay: "For Pr-orders: +91 70198 42601",
+  phoneDisplay: "For Pre-orders: +91 70198 42601",
   address: "Malad East, Mumbai, Maharashtra",
   tagline:
     "Handcrafted cakes & desserts, thoughtfully created to celebrate life's sweetest moments.",
@@ -37,13 +37,3 @@ export const footerHelpLinks = [
   { label: "Terms & Conditions", href: "/terms" },
 ] as const;
 
-export const signatureCategorySlugs = [
-  "cakes",
-  "macarons",
-  "tea-cakes",
-  "bento-cakes",
-  "cupcakes",
-  "floral-cupcakes",
-  "brownies",
-  "cheesecakes",
-] as const;

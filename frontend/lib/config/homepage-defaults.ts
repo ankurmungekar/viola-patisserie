@@ -102,7 +102,7 @@ export const homepageDefaults: HomepageContent = {
       "Handcrafted cakes & desserts, thoughtfully created to celebrate life's sweetest moments.",
     address: "Malad East, Mumbai, Maharashtra",
     phone: "+91 70198 42601",
-    phoneDisplay: "For Pr-orders: +91 70198 42601",
+    phoneDisplay: "For Pre-orders: +91 70198 42601",
     instagram: "@_violapatisserie_",
     instagramUrl: "https://instagram.com/_violapatisserie_",
     topBarMessage: "Visit Our Store",

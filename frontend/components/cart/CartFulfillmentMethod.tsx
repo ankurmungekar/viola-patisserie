@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { CartTruckIcon, StoreIcon } from "@/components/icons";
-
-type FulfillmentMethod = "delivery" | "pickup";
+import type { FulfillmentMethod } from "@/lib/fulfillment/method";
 
 interface CartFulfillmentMethodProps {
   value?: FulfillmentMethod;

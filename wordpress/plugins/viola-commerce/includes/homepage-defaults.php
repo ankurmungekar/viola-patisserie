@@ -94,7 +94,7 @@ function viola_commerce_homepage_defaults(): array
             'tagline' => "Handcrafted cakes & desserts, thoughtfully created to celebrate life's sweetest moments.",
             'address' => 'Malad East, Mumbai, Maharashtra',
             'phone' => '+91 70198 42601',
-            'phone_display' => 'For Pr-orders: +91 70198 42601',
+            'phone_display' => 'For Pre-orders: +91 70198 42601',
             'instagram' => '@_violapatisserie_',
             'instagram_url' => 'https://instagram.com/_violapatisserie_',
             'top_bar_message' => 'Visit Our Store',
